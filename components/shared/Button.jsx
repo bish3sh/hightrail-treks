@@ -4,6 +4,7 @@ const variants = {
   solid: "bg-primary text-main2 border-primary hover:bg-secondary",
   reverse: "bg-main2 text-primary border-primary hover:bg-sub2",  
   outline: "bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-white",
+  subtle: "bg-main2 text-main border border-main/15 hover:border-primary/60 hover:text-primary",
   glass: "bg-white/10 backdrop-blur-md text-white hover:bg-white/20 hover:border-white/40 transition-all duration-200"
 };
 

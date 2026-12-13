@@ -12,29 +12,24 @@ import { TREKKING_DATA, TREKKING_CATEGORIES } from "@/data/trekking";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const CATEGORIES = ["All", ...TREKKING_CATEGORIES];
-
 const MainLayer = ({
   items = TREKKING_DATA,
-  initialCount = 6,
-  stepCount = 3,
+  categories = TREKKING_CATEGORIES,
+  eyebrow = "Himalayan Mountaineering",
+  heading = "All Trekking",
+  description = "Guided treks across Nepal's iconic trails, high passes, and base camps\nled by experienced Himalayan guides.",
 }) => {
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [visibleCount, setVisibleCount] = useState(initialCount);
 
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
 
-  const filteredTrekking =
+  const filterOptions = ["All", ...categories];
+
+  const displayedItems =
     selectedCategory === "All"
       ? items
       : items.filter((item) => item.category === selectedCategory);
-
-  const visibleTrekking = filteredTrekking.slice(0, visibleCount);
-  const remainingCount = Math.max(
-    0,
-    filteredTrekking.length - visibleTrekking.length
-  );
 
   const { contextSafe } = useGSAP(
     () => {
@@ -67,38 +62,31 @@ const MainLayer = ({
     { scope: sectionRef }
   );
 
-  const animateNewlyRevealed = contextSafe((prevCount) => {
+  const animateFilterChange = contextSafe(() => {
     requestAnimationFrame(() => {
       const cards = gridRef.current?.querySelectorAll(".trekking-main-card");
-      if (!cards || cards.length <= prevCount) return;
+      if (!cards || cards.length === 0) return;
 
-      const addedCards = Array.from(cards).slice(prevCount);
+      gsap.killTweensOf(cards);
       gsap.fromTo(
-        addedCards,
-        { y: 24, opacity: 0 },
+        cards,
+        { y: 18, opacity: 0.35 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform",
+          duration: 0.45,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
         }
       );
     });
   });
 
-  const handleCategoryChange = (category) => {
+  const handleSelectCategory = (category) => {
+    if (category === selectedCategory) return;
     setSelectedCategory(category);
-    setVisibleCount(initialCount);
-  };
-
-  const handleLoadMore = () => {
-    const prevCount = visibleTrekking.length;
-    setVisibleCount((prev) =>
-      Math.min(prev + stepCount, filteredTrekking.length)
-    );
-    animateNewlyRevealed(prevCount);
+    animateFilterChange();
   };
 
   return (
@@ -107,47 +95,42 @@ const MainLayer = ({
       className="w-full bg-main2 pt-32 pb-20 text-main md:pt-36 md:pb-28"
     >
       <div className="mx-auto w-full max-w-[1600px] px-6 md:px-12">
-        {/* Top Row: Heading, Intro & Peak Tier Filter */}
+        {/* Top Row: Heading, Intro & Region Filter Buttons */}
         <div className="flex flex-col justify-between gap-6 border-b border-main/15 pb-8 lg:flex-row lg:items-end">
           <div className="trekking-main-header max-w-2xl">
             <p className="font-heading text-xs font-semibold tracking-widest text-primary uppercase">
-              Himalayan Mountaineering
+              {eyebrow}
             </p>
             <Heading as="h1" size="lg" className="mt-2 text-main">
-              All Trekking
+              {heading}
             </Heading>
-            <Para size="sm" className="mt-3 text-sub">
-              Guided treks across Nepal's iconic trails, high passes, and base camps <br/>led by experienced Himalayan guides.
+            <Para size="sm" className="mt-3 text-sub whitespace-pre-line">
+              {description}
             </Para>
           </div>
 
           <div className="trekking-main-header flex flex-wrap items-center gap-2">
-            {CATEGORIES.map((category) => {
+            {filterOptions.map((category) => {
               const active = selectedCategory === category;
               return (
-                <button
+                <Button
                   key={category}
-                  type="button"
-                  onClick={() => handleCategoryChange(category)}
-                  className={`cursor-pointer rounded-full px-4 py-2 font-heading text-xs font-medium tracking-wide transition-colors duration-200 sm:text-sm ${
-                    active
-                      ? "bg-primary text-main2"
-                      : "border border-main/15 bg-main2 text-main hover:border-primary/60"
-                  }`}
-                >
-                  {category}
-                </button>
+                  label={category}
+                  variant={active ? "solid" : "subtle"}
+                  size="sm"
+                  onClick={() => handleSelectCategory(category)}
+                />
               );
             })}
           </div>
         </div>
 
-        {/* trekking Cards Grid */}
+        {/* Trekking Cards Grid */}
         <div
           ref={gridRef}
           className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {visibleTrekking.map((item) => (
+          {displayedItems.map((item) => (
             <div key={item.id} className="trekking-main-card flex">
               <div className="w-full">
                 <Card
@@ -163,18 +146,6 @@ const MainLayer = ({
             </div>
           ))}
         </div>
-
-        {/* Bottom Action Row: Reveal More Trekking */}
-        {remainingCount > 0 && (
-          <div className="mt-12 flex justify-center border-t border-main/10 pt-8">
-            <Button
-              label={`Show More Trekking (${remainingCount} more)`}
-              variant="solid"
-              size="md"
-              onClick={handleLoadMore}
-            />
-          </div>
-        )}
       </div>
     </section>
   );
