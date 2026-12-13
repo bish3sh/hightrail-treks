@@ -8,47 +8,19 @@ import { useGSAP } from "@gsap/react";
 import Heading from "@/components/shared/Heading";
 import Para from "@/components/shared/Paragrapgh";
 import Card from "@/components/shared/Card";
-import Button from "@/components/shared/Button";
+import { TREKKING_DATA } from "@/data/trekking";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const trendingTrekkings = [
-  {
-    id: "everest-three-passes",
-    title: "EVEREST THREE PASSES TREK",
-    image: "/images/three-passes.webp",
-    elevation: "5545m",
-    duration: "20 Days",
-    groupSize: "2-10",
-    detailsHref: "/trekking/three-passes",
-    bookHref: "/book/three-passes",
-  },
-  {
-    id: "langtang",
-    title: "LANGTANG VALLEY TREK",
-    image: "/images/langtang.webp",
-    elevation: "4984m",
-    duration: "11 Days",
-    groupSize: "12-18",
-    detailsHref: "/trekking/langtang",
-    bookHref: "/book/langtang",
-  },
-  {
-    id: "everest-base",
-    title: "EVEREST BASE CAMP",
-    image: "/images/everest-base.webp",
-    elevation: "5364m",
-    duration: "14 Days",
-    groupSize: "10-20",
-    detailsHref: "/trekking/everest-base",
-    bookHref: "/book/everest-base",
-  },
-];
-
-const HomeTrekking = () => {
+const HomeExpedition = () => {
   const router = useRouter();
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
+
+  const featuredList = TREKKING_DATA.filter((item) => item.featured);
+  const trendingExpeditions = (
+    featuredList.length > 0 ? featuredList : TREKKING_DATA
+  ).slice(0, 3);
 
   useGSAP(
     () => {
@@ -88,9 +60,9 @@ const HomeTrekking = () => {
   return (
     <section
       ref={sectionRef}
-      className="w-full bg-background py-10 md:py-25"
+      className="w-full bg-background py-20 md:py-30"
     >
-      <div className="mx-auto max-w-auto px-6 md:px-12">
+      <div className="mx-auto max-w-auto px-8 md:px-12">
         {/* Section Heading */}
         <div className="text-center">
           <Heading
@@ -98,7 +70,7 @@ const HomeTrekking = () => {
             size="lg"
             className="trekking-header text-main uppercase"
           >
-            Trending Trekks
+            Trending Expedition
           </Heading>
 
           <Para
@@ -115,7 +87,7 @@ const HomeTrekking = () => {
           ref={gridRef}
           className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-3"
         >
-          {trendingTrekkings.map((trekking) => (
+          {trendingExpeditions.map((trekking) => (
             <div key={trekking.id} className="trekking-card-item">
               <Card
                 title={trekking.title}
@@ -135,6 +107,7 @@ const HomeTrekking = () => {
           <Button 
             label={"View More"}
             variant="outline"
+            onClick={handleViewMore}
           />
         </div> */}
       </div>
@@ -142,4 +115,4 @@ const HomeTrekking = () => {
   );
 };
 
-export default HomeTrekking;
+export default HomeExpedition;

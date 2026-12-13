@@ -60,7 +60,7 @@ const HomeExpedition = () => {
   return (
     <section
       ref={sectionRef}
-      className="w-full bg-background py-10 md:py-15"
+      className="w-full bg-background py-7 md:py-7"
     >
       <div className="mx-auto max-w-auto px-8 md:px-12">
         {/* Section Heading */}
